@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>For My Love ❤️</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+
+        }
+
+        .card {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            max-width: 400px;
+            text-align: center;
+            animation: fadeIn 1.2s ease-in-out;
+            position: relative;
+            z-index: 10;
+        }
+
+        .card h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: #e75480;
+        }
+
+        .card p {
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+            color: #555;
+        }
+
+        button {
+            background: #e75480;
+            border: none;
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background: #d1446e;
+            transform: scale(1.05);
+        }
+
+        .hidden-message {
+            margin-top: 1.5rem;
+            font-size: 1.2rem;
+            color: #444;
+            display: none;
+            font-weight: 500;
+            animation: fadeInUp 1s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Floating hearts */
+        .heart {
+            position: fixed;
+            color: #ff6b9c;
+            font-size: 24px;
+            animation: floatUp 3s linear forwards;
+            user-select: none;
+            z-index: 1;
+            opacity: 0.9;
+            pointer-events: none;
+        }
+
+        @keyframes floatUp {
+            from {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+
+            to {
+                transform: translateY(-150px) scale(1.8);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <style>
+        :root {
+            --bg1: #070B34;
+            --bg2: #0A1A5A;
+            --panel: #0f1533cc;
+            --text: #EAF0FF;
+            --accent: #8AA7FF;
+            --muted: #C5D1FF33;
+        }
+
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+        }
+
+        body {
+            background: radial-gradient(1200px 800px at 70% 20%, #0E1440, #070B34 60%, #040718 100%);
+            overflow-x: hidden;
+            color: var(--text);
+            font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+        }
+
+        /* Canvas menempel di belakang konten */
+        #starfield {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            display: block;
+        }
+
+        /* Panel kontrol opsional */
+        .control {
+            position: fixed;
+            right: 16px;
+            top: 16px;
+            z-index: 10;
+            background: var(--panel);
+            backdrop-filter: blur(6px);
+            border: 1px solid #ffffff1a;
+            border-radius: 16px;
+            padding: 12px 14px;
+            box-shadow: 0 8px 30px #0008;
+            font-size: 14px;
+            user-select: none;
+        }
+
+        .control h3 {
+            margin: 0 0 8px 0;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: .3px;
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 6px 0;
+        }
+
+        .row label {
+            opacity: .85
+        }
+
+        .row input[type="range"] {
+            width: 130px;
+        }
+
+        .btn {
+            cursor: pointer;
+            border: 1px solid #ffffff26;
+            background: #ffffff10;
+            color: var(--text);
+            padding: 6px 10px;
+            border-radius: 10px;
+            font-weight: 600
+        }
+
+        .btn:hover {
+            background: #ffffff18
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #cbd5e180;
+            margin-top: 6px
+        }
+
+        /* Contoh konten halaman di atas background */
+        .hero {
+            min-height: 100svh;
+            display: grid;
+            place-items: center;
+            text-align: center;
+            padding: 48px 16px;
+        }
+
+        .title {
+            font-size: clamp(28px, 7vw, 56px);
+            line-height: 1.1;
+            margin: 0 0 10px 0;
+        }
+
+        .subtitle {
+            opacity: .8;
+            max-width: 660px;
+            margin: 0 auto
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Kanvas animasi bintang jatuh -->
+    <canvas id="starfield"></canvas>
+
+    <script>
+        (() => {
+            const canvas = document.getElementById('starfield');
+            const ctx = canvas.getContext('2d');
+
+            // DPR untuk tajam di layar retina
+            const state = { paused: false, w: 0, h: 0, dpr: Math.min(2, window.devicePixelRatio || 1) };
+
+            function resize() {
+                state.w = Math.max(1, window.innerWidth);
+                state.h = Math.max(1, window.innerHeight);
+                canvas.width = Math.floor(state.w * state.dpr);
+                canvas.height = Math.floor(state.h * state.dpr);
+                canvas.style.width = state.w + 'px';
+                canvas.style.height = state.h + 'px';
+                ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+            }
+            window.addEventListener('resize', resize, { passive: true });
+            resize();
+
+            // --------- Partikel Bintang ---------
+            const stars = [];
+            const meteors = [];
+
+            const opts = {
+                starCount: 600,
+                meteorSpawnChance: 0.35, // 0..1 per detik
+                meteorSpeedMin: 900, // px/detik
+                meteorSpeedMax: 1400,
+                meteorLife: 1.4, // detik
+            };
+
+            function rand(a = 0, b = 1) { return a + Math.random() * (b - a) }
+
+            function spawnStar() {
+                const depth = rand(0.2, 1); // kedalaman untuk parallax
+                return {
+                    x: rand(0, state.w),
+                    y: rand(0, state.h),
+                    r: rand(0.3, 1.3) * (1.2 - depth),
+                    a: rand(0.4, 1),
+                    twinkleOff: rand(0, Math.PI * 2),
+                    vx: rand(-0.015, 0.015) * (1.2 - depth),
+                    vy: rand(-0.01, 0.01) * (1.2 - depth),
+                    depth,
+                }
+            }
+
+            function ensureStars(n) {
+                stars.length = 0;
+                for (let i = 0; i < n; i++) stars.push(spawnStar());
+            }
+
+            // --------- Meteor / Shooting Star ---------
+            function spawnMeteor(x, y) {
+                // Arah diagonal (kanan→kiri atau kiri→kanan) dari posisi acak
+                const angle = (-Math.PI / 2) + rand(-0.6, 0.6); // dominan miring turun
+                const speed = rand(opts.meteorSpeedMin, opts.meteorSpeedMax); // px/s
+                const life = opts.meteorLife; // detik
+                const hue = rand(200, 230); // kebiruan
+                meteors.push({
+                    x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, t: 0, life, hue,
+                    trail: []
+                });
+            }
+
+            function maybeAutoMeteor(dt) {
+                // Probabilitas berbasis waktu (per detik)
+                const p = opts.meteorSpawnChance * dt; // dt dalam detik
+                if (Math.random() < p) {
+                    const side = Math.random() < 0.5 ? 'L' : 'R';
+                    const startX = side === 'L' ? rand(-100, state.w * 0.3) : rand(state.w * 0.7, state.w + 100);
+                    const startY = rand(-40, state.h * 0.35);
+                    spawnMeteor(startX, startY);
+                }
+            }
+
+            // Interaksi: klik/tap memunculkan meteor dari posisi kursor
+            window.addEventListener('pointerdown', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                spawnMeteor(e.clientX - rect.left, e.clientY - rect.top);
+            });
+
+
+            // --------- Rendering ---------
+            function drawStar(s, t) {
+                // Twinkle lembut
+                const tw = 0.3 + Math.sin(t * 1.8 + s.twinkleOff) * 0.2;
+                const alpha = Math.max(0, Math.min(1, s.a * (0.7 + tw)));
+                ctx.globalAlpha = alpha;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ctx.fillStyle = 'white';
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+
+            function drawMeteor(m) {
+                // Trail (jejak) sebagai garis memudar
+                const trailMax = 25;
+                m.trail.push({ x: m.x, y: m.y });
+                if (m.trail.length > trailMax) m.trail.shift();
+
+                // Gradien untuk jejak
+                if (m.trail.length > 1) {
+                    const p0 = m.trail[0];
+                    const p1 = m.trail[m.trail.length - 1];
+                    const grad = ctx.createLinearGradient(p0.x, p0.y, p1.x, p1.y);
+                    grad.addColorStop(0, `hsla(${m.hue}, 100%, 80%, 0)`);
+                    grad.addColorStop(1, `hsla(${m.hue}, 100%, 80%, 0.9)`);
+                    ctx.strokeStyle = grad;
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    ctx.moveTo(p0.x, p0.y);
+                    for (let i = 1; i < m.trail.length; i++) ctx.lineTo(m.trail[i].x, m.trail[i].y);
+                    ctx.stroke();
+                }
+
+                // Kepala meteor (glow)
+                const r = 1.2 + (1 - m.t / m.life) * 2.3;
+                const g = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, r * 8);
+                g.addColorStop(0, `hsla(${m.hue}, 100%, 80%, 1)`);
+                g.addColorStop(1, `hsla(${m.hue}, 100%, 60%, 0)`);
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.arc(m.x, m.y, r * 8, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Inti meteor
+                ctx.fillStyle = '#fff';
+                ctx.beginPath();
+                ctx.arc(m.x, m.y, r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            let last = performance.now();
+            ensureStars(opts.starCount);
+
+            function tick(now) {
+                if (state.paused) { requestAnimationFrame(tick); return; }
+                const dt = Math.min(0.05, (now - last) / 1000); // detik, dibatasi agar stabil
+                last = now;
+
+                ctx.clearRect(0, 0, state.w, state.h);
+
+                // Update & gambar bintang
+                for (const s of stars) {
+                    s.x += s.vx * 60; // *60 agar gerak halus tanpa tergantung dt terlalu besar
+                    s.y += s.vy * 60;
+                    if (s.x < -2) s.x = state.w + 2; else if (s.x > state.w + 2) s.x = -2;
+                    if (s.y < -2) s.y = state.h + 2; else if (s.y > state.h + 2) s.y = -2;
+                    drawStar(s, now / 1000);
+                }
+
+                // Meteor otomatis
+                maybeAutoMeteor(dt);
+
+                // Update & gambar meteor
+                for (let i = meteors.length - 1; i >= 0; i--) {
+                    const m = meteors[i];
+                    m.x += m.vx * dt;
+                    m.y += m.vy * dt;
+                    m.t += dt;
+                    drawMeteor(m);
+                    if (m.t > m.life || m.x < -150 || m.x > state.w + 150 || m.y > state.h + 150) {
+                        meteors.splice(i, 1);
+                    }
+                }
+
+                requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
+
+            // ------ Hook UI ------
+            const starCount = document.getElementById('starCount');
+            const starCountVal = document.getElementById('starCountVal');
+            const meteorRate = document.getElementById('meteorRate');
+            const meteorRateVal = document.getElementById('meteorRateVal');
+            const toggleBtn = document.getElementById('toggleBtn');
+            const shootBtn = document.getElementById('shootBtn');
+
+            function applyStarCount(v) {
+                opts.starCount = v; starCountVal.textContent = v; ensureStars(v);
+            }
+            function applyRate(v) {
+                opts.meteorSpawnChance = +v; meteorRateVal.textContent = v;
+            }
+
+            starCount.addEventListener('input', e => applyStarCount(+e.target.value));
+            meteorRate.addEventListener('input', e => applyRate(e.target.value));
+
+            toggleBtn.addEventListener('click', () => {
+                state.paused = !state.paused;
+                toggleBtn.textContent = state.paused ? 'Resume' : 'Pause';
+            });
+            shootBtn.addEventListener('click', () => spawnMeteor(rand(0, state.w), rand(0, state.h * 0.3)));
+
+            // Inisialisasi nilai panel
+            applyStarCount(+starCount.value);
+            applyRate(meteorRate.value);
+        })();
+    </script>
+    
+    <div class="card">
+        <h1>Hi, My Love ❤️</h1>
+        <p>Aku bikin ini khusus untukmu, semoga kamu suka.</p>
+        <button onclick="showMessage()">Click Me</button>
+        <div id="message" class="hidden-message"></div>
+    </div>
+
+    <script>
+        const messages = [
+            "Kamu adalah alasanku tersenyum setiap hari 💕",
+            "Aku bersyukur memiliki kamu dalam hidupku 🌸",
+            "Bersamamu, dunia terasa lebih indah ✨",
+            "Kamu adalah rumahku, tempat aku selalu ingin kembali 🏡❤️",
+            "Cintaku padamu tak akan pernah habis 🌹",
+            "Kamu bukan hanya pacarku, kamu adalah sahabat dan hidupku 💖"
+        ];
+
+        function showMessage() {
+            const msg = document.getElementById("message");
+            const randomMsg = messages[Math.floor(Math.random() * messages.length)];
+            msg.textContent = randomMsg;
+            msg.style.display = "block";
+            msg.style.animation = "none";
+            setTimeout(() => {
+                msg.style.animation = "fadeInUp 1s ease-in-out";
+            }, 10);
+
+            spawnHearts(window.innerWidth / 2, window.innerHeight - 80);
+        }
+
+        function spawnHearts(x, y) {
+            let heart = document.createElement("div");
+            heart.innerHTML = "❤️";
+            heart.classList.add("heart");
+            heart.style.left = x + "px";
+            heart.style.top = y + "px";
+            heart.style.fontSize = (20 + Math.random() * 20) + "px";
+            document.body.appendChild(heart);
+
+            setTimeout(() => {
+                heart.remove();
+            }, 3000);
+        }
+
+        // User interaction: click anywhere → spawn heart
+        document.addEventListener("click", (e) => {
+            if (!e.target.closest("button")) {
+                spawnHearts(e.pageX, e.pageY);
+            }
+        });
+
+        // User interaction: move mouse → tiny hearts
+        document.addEventListener("mousemove", (e) => {
+            if (Math.random() < 0.05) { // biar gak terlalu banyak
+                spawnHearts(e.pageX, e.pageY);
+            }
+        });
+    </script>
+</body>
+
+</html>
